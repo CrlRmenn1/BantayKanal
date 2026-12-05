@@ -1,4 +1,4 @@
-export type Role = "resident" | "official" | "admin";
+import type { Role } from "./types";
 
 export type NavLink = { href: string; label: string };
 

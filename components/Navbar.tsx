@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { navLinksFor, type Role } from "@/lib/nav";
+import { navLinksFor } from "@/lib/nav";
+import type { Role } from "@/lib/types";
 
 type Props = {
   role: Role | null;
