@@ -7,6 +7,7 @@ import { fail, type ActionState } from "@/lib/action-state";
 import { MAX_REPORTS_PER_DAY, PHOTO_BUCKET } from "@/lib/constants";
 import { MAX_PHOTO_BYTES, ratingSchema, reportSchema } from "@/lib/validation/report";
 import { removeReportPhotos } from "@/lib/storage";
+import { triage } from "@/lib/triage";
 
 /** Resident submits a new report: validate → rate limit → upload photo → save → first timeline entry. */
 export async function createReport(_prev: ActionState, formData: FormData): Promise<ActionState> {
@@ -45,6 +46,9 @@ export async function createReport(_prev: ActionState, formData: FormData): Prom
     .upload(photoPath, photo, { contentType: photo.type, upsert: false });
   if (upload.error) return fail("We could not upload the photo. Check your connection and try again.");
 
+  // Rules-based urgency and flood risk from the checklist answers (see lib/triage).
+  const t = triage(parsed.data);
+
   const { data: report, error } = await supabase
     .from("reports")
     .insert({
@@ -53,6 +57,9 @@ export async function createReport(_prev: ActionState, formData: FormData): Prom
       photo_path: photoPath,
       ...parsed.data,
       landmark: parsed.data.landmark || null,
+      auto_urgency: t.urgency,
+      flood_risk: t.floodRisk,
+      triage_reason: t.reason,
     })
     .select("id, tracking_code")
     .single();
