@@ -9,3 +9,5 @@ const placeholder = (h: string) =>
 
 /** Leaflet needs the browser `window`, so maps are loaded only on the client (ssr: false). */
 export const LazyMiniMap = dynamic(() => import("./MiniMap"), { ssr: false, loading: placeholder("h-56") });
+
+export const LazyHotspotMap = dynamic(() => import("./HotspotMap"), { ssr: false, loading: placeholder("h-[60vh]") });
