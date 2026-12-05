@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/button-styles";
 import { DeleteSummaryButton, GenerateSummaryButton } from "@/components/admin/SummaryActions";
 import { requireRole } from "@/lib/auth/session";
 import { formatDate, formatDateTime } from "@/lib/format";

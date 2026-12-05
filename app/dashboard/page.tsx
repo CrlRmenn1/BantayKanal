@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/button-styles";
 import { Filters } from "@/components/dashboard/Filters";
 import { StatusBadge } from "@/components/reports/StatusBadge";
 import { SuggestedBadge, UrgencyBadge } from "@/components/reports/UrgencyBadge";
