@@ -8,6 +8,7 @@ import { AiPanel } from "@/components/ai/AiPanel";
 import { LazyMiniMap } from "@/components/map/LazyMaps";
 import { ClearForm, RejectForm, ScheduleForm, VerifyForm } from "@/components/dashboard/CaseActions";
 import { FormalReportEditor } from "@/components/dashboard/FormalReportEditor";
+import { AdminDeleteReport } from "@/components/admin/AdminDeleteReport";
 import { requireRole } from "@/lib/auth/session";
 import { signedUrls } from "@/lib/storage";
 import { BLOCKAGE_LABELS, CATEGORY_LABELS, FLOOD_RISK_LABELS, PILE_LABELS } from "@/lib/constants";
@@ -225,7 +226,12 @@ export default async function ReportDetailPage({ params }: { params: Promise<{ i
             <StatusTimeline history={history} current={r.status} />
           </Card>
 
-          {profile.role === "admin" && <div id="admin-actions" />}
+          {profile.role === "admin" && (
+            <Card>
+              <h2 className="mb-2 font-semibold text-red-700">Admin</h2>
+              <AdminDeleteReport reportId={r.id} code={r.tracking_code} />
+            </Card>
+          )}
         </div>
       </div>
     </div>
