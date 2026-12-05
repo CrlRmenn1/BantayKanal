@@ -30,3 +30,8 @@ export function locationText(r: { landmark: string | null; purok: string; latitu
   if (r.latitude != null && r.longitude != null) return `${r.latitude.toFixed(5)}, ${r.longitude.toFixed(5)}`;
   return "—";
 }
+
+/** Today's date in the Philippines as YYYY-MM-DD. */
+export function phToday(): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date());
+}
