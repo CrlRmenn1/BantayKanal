@@ -2,11 +2,13 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /**
- * Refreshes the Supabase session cookie on every request and returns the
- * response plus the current user (or null).
+ * Creates a Supabase client bound to this request, refreshes the session
+ * cookie, and returns the current user (or null).
+ * `res.current` always holds the latest response, because Supabase may
+ * replace it when it writes new cookies (for example after signOut()).
  */
 export async function updateSession(request: NextRequest) {
-  let response = NextResponse.next({ request });
+  const res = { current: NextResponse.next({ request }) };
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -18,11 +20,9 @@ export async function updateSession(request: NextRequest) {
         },
         setAll(cookiesToSet, headers) {
           cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options),
-          );
-          Object.entries(headers).forEach(([key, value]) => response.headers.set(key, value));
+          res.current = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => res.current.cookies.set(name, value, options));
+          Object.entries(headers).forEach(([key, value]) => res.current.headers.set(key, value));
         },
       },
     },
@@ -33,5 +33,5 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  return { response, user, supabase };
+  return { res, user, supabase };
 }

@@ -1,6 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
+import { Toaster } from "sonner";
 import { Navbar } from "@/components/Navbar";
+import { getSession } from "@/lib/auth/session";
+import { logOut } from "@/lib/auth/actions";
 import "./globals.css";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
@@ -13,15 +16,19 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#063d30" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { profile } = await getSession();
+  const active = profile?.is_active ? profile : null;
+
   return (
     <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
-        <Navbar role={null} name={null} />
+        <Navbar role={active?.role ?? null} name={active?.full_name || null} logoutAction={logOut} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
         <footer className="no-print border-t border-gray-200 py-4 text-center text-xs text-gray-500">
           Bantay Kanal · IT 415 Final Project · Davao del Norte State College
         </footer>
+        <Toaster richColors position="top-center" />
       </body>
     </html>
   );
