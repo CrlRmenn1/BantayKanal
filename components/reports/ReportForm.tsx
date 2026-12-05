@@ -23,7 +23,7 @@ function ChoiceGroup({ name, legend, options, errors, defaultValue }: {
   return (
     <fieldset>
       <legend className="text-sm font-medium text-gray-800">{legend}</legend>
-      <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <div className={`mt-2 grid gap-2 ${options.length === 2 ? "grid-cols-2" : "grid-cols-1 sm:grid-cols-2"}`}>
         {options.map((o) => (
           <label
             key={o.value}

@@ -127,7 +127,12 @@ a responsive UI with success/error feedback, and a working Vercel deployment.
 - Storage bucket `report-photos` is PRIVATE. Path: {user_id}/{report_id}/before.jpg and
   after.jpg. Display with signed URLs.
 - Rate limit: max 5 reports per resident per 24 hours, enforced server-side.
-- Deactivated users (is_active = false) are blocked by middleware.
+- Deactivated users (is_active = false) are blocked by the proxy (proxy.ts; Next.js 16 renamed middleware to proxy).
+
+## Implementation notes (build status: phases 1–9 done)
+- Next.js 16: route guard lives in `proxy.ts`; read the bundled docs in node_modules/next/dist/docs before using new APIs.
+- Server Components must not call functions exported from "use client" files (use `components/ui/button-styles.ts` for `buttonClass`).
+- Tests: `npm test` (Vitest), `npm run test:db` (PGlite runs the migration and checks RLS).
 
 ## Working rules for Claude Code
 - Work only on the phase I give you. Do not build ahead.

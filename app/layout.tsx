@@ -25,7 +25,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className="flex min-h-full flex-col font-sans">
         <Navbar role={active?.role ?? null} name={active?.full_name || null} logoutAction={logOut} />
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8">{children}</main>
-        <footer className="no-print border-t border-gray-200 py-4 text-center text-xs text-gray-500">
+        <footer className="no-print border-t border-gray-200 px-4 py-4 text-center text-xs text-gray-500">
           Bantay Kanal · IT 415 Final Project · Davao del Norte State College
         </footer>
         <Toaster richColors position="top-center" />

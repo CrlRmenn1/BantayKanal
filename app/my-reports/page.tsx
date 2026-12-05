@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { EmptyState } from "@/components/ui/EmptyState";
-import { buttonClass } from "@/components/ui/Button";
+import { buttonClass } from "@/components/ui/button-styles";
 import { StatusBadge } from "@/components/reports/StatusBadge";
 import { StatusTimeline } from "@/components/reports/StatusTimeline";
 import { DeleteReportButton, RatingForm } from "@/components/reports/ResidentReportActions";
