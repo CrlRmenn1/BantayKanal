@@ -30,13 +30,24 @@ export async function proxy(request: NextRequest) {
 
   if (!rule) return res.current;
 
-  const { data: profile } = await supabase
+  const { data: profile, error } = await supabase
     .from("profiles")
     .select("role, is_active")
     .eq("id", user.id)
-    .single<{ role: Role; is_active: boolean }>();
+    .maybeSingle<{ role: Role; is_active: boolean }>();
 
-  if (!profile || !profile.is_active) {
+  if (error) {
+    // Could not read the profile (e.g. missing table permissions). This is NOT a
+    // deactivated account, so do not sign the user out; log it and let the page decide.
+    console.error("[proxy] could not read profile:", error.message);
+    return res.current;
+  }
+  if (!profile) {
+    // Logged in, but no profiles row (account created before the migration ran).
+    await supabase.auth.signOut();
+    return redirectTo("/login?error=noprofile");
+  }
+  if (!profile.is_active) {
     await supabase.auth.signOut();
     return redirectTo("/login?error=deactivated");
   }
@@ -49,6 +60,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   matcher: [
     // Run on everything except static files and images.
-    "/((?!_next/static|_next/image|favicon.ico|.*\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
+    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|ico)$).*)",
   ],
 };

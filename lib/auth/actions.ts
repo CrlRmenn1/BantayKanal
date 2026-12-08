@@ -72,15 +72,20 @@ export async function logIn(_prev: ActionState, formData: FormData): Promise<Act
   const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return fail(friendlyAuthError(error.code, error.message));
 
-  const { data: profile } = await supabase
+  const { data: profile, error: profileError } = await supabase
     .from("profiles")
     .select("role, is_active")
     .eq("id", data.user.id)
-    .single<{ role: Role; is_active: boolean }>();
+    .maybeSingle<{ role: Role; is_active: boolean }>();
 
+  if (profileError) {
+    console.error("[logIn] could not read profile:", profileError.message);
+    await supabase.auth.signOut();
+    return fail(`Logged in, but your profile could not be read (${profileError.message}). Ask the admin to run the latest database migration.`);
+  }
   if (!profile) {
     await supabase.auth.signOut();
-    return fail("Your account has no profile yet. Please contact the barangay.");
+    return fail("Your account has no profile yet. Ask the admin to run the latest database migration, then try again.");
   }
   if (!profile.is_active) {
     await supabase.auth.signOut();

@@ -7,6 +7,10 @@ export const metadata = { title: "Log in" };
 
 const notices: Record<string, { tone: "error" | "success" | "info"; text: string }> = {
   deactivated: { tone: "error", text: "This account has been deactivated. Please contact the barangay admin." },
+  noprofile: {
+    tone: "error",
+    text: "Your account has no profile in the database yet. Ask the admin to run the latest database migration, then log in again.",
+  },
   link: { tone: "error", text: "That link is invalid or has expired. Please log in or sign up again." },
   loggedOut: { tone: "success", text: "You have been logged out." },
 };

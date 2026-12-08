@@ -2,7 +2,9 @@ import { PGlite } from "@electric-sql/pglite";
 import fs from "node:fs";
 // Runs the real migration + seed inside PGlite (Postgres in WebAssembly) with small
 // stand-ins for Supabase auth/storage, then checks the Row Level Security rules.
-const [mig, seed] = ["supabase/migrations/20261205000000_init.sql", "supabase/seed.sql"].map(p => fs.readFileSync(new URL("../" + p, import.meta.url), "utf8"));
+const migDir = new URL("../supabase/migrations/", import.meta.url);
+const mig = fs.readdirSync(migDir).filter((f) => f.endsWith(".sql")).sort().map((f) => fs.readFileSync(new URL(f, migDir), "utf8")).join("\n");
+const seed = fs.readFileSync(new URL("../supabase/seed.sql", import.meta.url), "utf8");
 const db = new PGlite();
 const q = (s, p) => db.query(s, p);
 const ex = (s) => db.exec(s);
@@ -30,6 +32,9 @@ const tryErr = async (fn) => { try { await fn(); return null; } catch (e) { retu
 
 console.log("seed reports:", (await q("select status, count(*) from public.reports group by 1 order by 1")).rows);
 console.log("history rows:", (await q("select count(*) from public.report_status_history")).rows[0]);
+await ex(`alter table auth.users disable trigger on_auth_user_created; insert into auth.users(id) values ('44444444-4444-4444-4444-444444444444'); alter table auth.users enable trigger on_auth_user_created;`);
+await ex(fs.readFileSync(new URL("../supabase/migrations/20261208000000_fix_profile_access.sql", import.meta.url), "utf8"));
+check("repair migration creates missing profiles", (await q("select count(*)::int c from public.profiles where id='44444444-4444-4444-4444-444444444444'")).rows[0].c === 1);
 check("A sees own 8", (await as(A, () => q("select count(*)::int c from public.reports"))).rows[0].c === 8);
 check("B sees 0", (await as(B, () => q("select count(*)::int c from public.reports"))).rows[0].c === 0);
 check("admin sees all", (await as(ADM, () => q("select count(*)::int c from public.reports"))).rows[0].c === 8);
